@@ -85,7 +85,13 @@ set orig_proj_dir "[file normalize "$origin_dir/vivado_project"]"
 create_project ${_xil_proj_name_} $origin_dir/vivado_project -part xc7a200tfbg676-2L -quiet -force
 
 # Restore changes in project folder due to overwriting the folder when creating the project before:
-git restore vivado_project/*.xci vivado_project/*.srcs/sim_1/
+# (Modified for this repo: calls the git executable directly from the project folder,
+#  uses "sim_1/*" because "sim_1/" does not match any file as a git pathspec,
+#  so it works with or without the EneSys vivado-git wrapper and from any working directory.)
+set _cwd_before_restore [pwd]
+cd $origin_dir
+exec git restore vivado_project/*.xci vivado_project/*.srcs/sim_1/*
+cd $_cwd_before_restore
 
 # Set the directory path for the new project
 set proj_dir [get_property directory [current_project]]
@@ -121,620 +127,626 @@ if {[string equal [get_filesets -quiet sources_1] ""]} {
 # Set 'sources_1' fileset object
 set obj [get_filesets sources_1]
 set files [list \
- [file normalize "${origin_dir}/enesys/VHDL/packages/pwm_types_pkg.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_comparator.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_sample.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/packages/fixed_pkg_2008.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/packages/EigeneTypen_pkg.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/ADC/ADC_interface.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/AND_Gatter.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/ANF/ANF.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/AWU.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/ActiveDamping.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Regler_U_ZK/Begrenzung_Einachsig.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/ANF/Bestimme_ANF_Ausgang.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/CO/CO.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/Clarke.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/Clarke_Inverse.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Reglerstrukturen/DC_Control_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/_Main_Strukturen/DFIG_3L/DFIG_3L_N_main.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/DI/DI_Trapez_24_24_48.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/CO/DI_mod_pm_pi_24_24_48.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/DQ_Transformationen.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/ANF/Differenz_ANF.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Kommunikation/DigOut_BUS_2StBit.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/EPLL.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Entkopplung_Netz_Strom_in_Umrichter.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Detection_variabel_DFIG_N_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Storage_DFIG_N_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/Freigabe_PWM_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/CO/Frequenzabweichung.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/I_Dreieck_transf.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/KS_Orientierung.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/KS_Rotation.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/LF/LF.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/LF/LF_Produkte.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/Medianfilter_Eingaenge.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/Medianrauschfilter_Digital.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/ANF/Mischer_ANF.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/PD/Mischer_PD.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/PD/PD.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/PI_Regler.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/PI_Regler_Kleine_Reglerpar.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/PLL_Structure/PLL_UN_ges.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/PLL_locked_pipeline.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_in_conv.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_tri_gen.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_carrier_scale.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_predict.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_switch_ctrl.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/PWM_3L_Siemens.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/Shared/PWM_BlankingTime.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PWM/PWM_3L/PWM_BlankingTime_S12.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/CO/Phasenintegrator_CO.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/Pos_Seq_Extraction.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/Quadrierer_Generic.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/DQ_Stromregler/Regler_Strom_Netz_dq_HN.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Regler_U_ZK/Regler_ZK_Spannung.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Reset_Trigger_logic_V2.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/ANF/Rueckkopplung_ANF.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/Rueckkopplung_cos_sin.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/SR_Latch/SR_latch_sum_11.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/SR_Latch/SR_latch_sum_12.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/SR_Latch/SR_latch_sum_16.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/SR_Latch/SR_latch_sum_2.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/SR_Latch/SR_latch_sum_3.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/SVEPLL.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/Sample_Hold.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/Sample_Hold_one_Comp.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/Signaltransformationen/Signaltransformationen_MPN_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Regler_U_ZK/Strombegrenzung_Pythagoras.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Regler_U_ZK/Stromsollwertbegrenzung.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/Sum_AD_Contr.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/Tiefpass/Tiefpass_generic.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/U_star_transf.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/VIO/VIO_MAJG_Control_Par_HN.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/VIO/DFIG_3L_MPN/VIO_interface_Set_Limit_Values_FD_DFIG_N.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Vorverarb_DFIG_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Watchdog/Watchdog.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/ANF/Zustandsautomat_ANF.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_DFIG_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/Zustandsautomat_EPLL.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/Zustandsautomat_SVEPLL.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_Structure_DFIG_3L.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/addierer_sf_generic.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Transformationen/clock_divider.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/ADC_Pruefstand/ADC_DFIG_3L_MPN/convert_ADC_to_absolute_Pr13.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/CO/cos_sin_CO.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Debug/DFIG_3L/debug_3L_DC_Control.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Debug/debug_clockGen.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Regler/dq_Limiter.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/PLL/ANF/konvertiere_k_ANF.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of2_sf_generic.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of3_sf_generic.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/Tiefpass/rate_Limiter_initialised.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/resize_sfixed.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/signal_conversion_1ph_startFertig.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_2inputs_startFertig.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_3inputs_startFertig.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Signalkonditionierung/signal_offsetfrei.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/subtrahierer_sf_generic.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Taktgeber/sync_PWM_zu_Freigabe.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Mathematische_Fkt/thirdHarmonicInjection.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/Taktgeber/trigger_generator.vhd"] \
- [file normalize "${origin_dir}/enesys/VHDL/design/_MainFGPA/DFIG_3L/DFIG_3L_MPN/main_fpga.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/packages/pwm_types_pkg.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_comparator.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_sample.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/packages/fixed_pkg_2008.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/packages/EigeneTypen_pkg.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/ADC/ADC_interface.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/AND_Gatter.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/ANF/ANF.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/AWU.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/ActiveDamping.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Regler_U_ZK/Begrenzung_Einachsig.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/ANF/Bestimme_ANF_Ausgang.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/CO/CO.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/Clarke.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/Clarke_Inverse.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Reglerstrukturen/DC_Control_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/_Main_Strukturen/DFIG_3L/DFIG_3L_N_main.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/DI/DI_Trapez_24_24_48.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/CO/DI_mod_pm_pi_24_24_48.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/DQ_Transformationen.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/ANF/Differenz_ANF.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Kommunikation/DigOut_BUS_2StBit.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/EPLL.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Entkopplung_Netz_Strom_in_Umrichter.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Detection_variabel_DFIG_N_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Storage_DFIG_N_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/Freigabe_PWM_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/CO/Frequenzabweichung.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/I_Dreieck_transf.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/KS_Orientierung.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/KS_Rotation.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/LF/LF.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/LF/LF_Produkte.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/Medianfilter_Eingaenge.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/Medianrauschfilter_Digital.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/ANF/Mischer_ANF.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/PD/Mischer_PD.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/PD/PD.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/PI_Regler.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Regler_U_ZK/PI_Regler_Kleine_Reglerpar.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/PLL_Structure/PLL_UN_ges.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/PLL_locked_pipeline.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_in_conv.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_tri_gen.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_carrier_scale.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_predict.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_switch_ctrl.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/PWM_3L_Siemens.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/Shared/PWM_BlankingTime.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PWM/PWM_3L/PWM_BlankingTime_S12.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/CO/Phasenintegrator_CO.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/Pos_Seq_Extraction.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/Quadrierer_Generic.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/DQ_Stromregler/Regler_Strom_Netz_dq_HN.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Regler_U_ZK/Regler_ZK_Spannung.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Reset_Trigger_logic_V2.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/ANF/Rueckkopplung_ANF.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/Rueckkopplung_cos_sin.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/SR_Latch/SR_latch_sum_11.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/SR_Latch/SR_latch_sum_12.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/SR_Latch/SR_latch_sum_16.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/SR_Latch/SR_latch_sum_2.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/SR_Latch/SR_latch_sum_3.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/SVEPLL.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/Sample_Hold.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/Sample_Hold_one_Comp.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/Signaltransformationen/Signaltransformationen_MPN_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Regler_U_ZK/Strombegrenzung_Pythagoras.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Regler_U_ZK/Stromsollwertbegrenzung.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/Sum_AD_Contr.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/Tiefpass/Tiefpass_generic.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/Tiefpass/Tiefpass_generic_Initialisierung_Variabel.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/U_star_transf.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/VIO/VIO_MAJG_Control_Par_HN.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/VIO/DFIG_3L_MPN/VIO_interface_Set_Limit_Values_FD_DFIG_N.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Vorverarb_DFIG_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Watchdog/Watchdog.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/ANF/Zustandsautomat_ANF.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_DFIG_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/Zustandsautomat_EPLL.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/Zustandsautomat_SVEPLL.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_Structure_DFIG_3L.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/addierer_sf_generic.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Transformationen/clock_divider.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/ADC_Pruefstand/ADC_DFIG_3L_MPN/convert_ADC_to_absolute_Pr13.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/CO/cos_sin_CO.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Debug/DFIG_3L/debug_3L_DC_Control.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Debug/debug_clockGen.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Regler/dq_Limiter.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/PLL/ANF/konvertiere_k_ANF.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of2_sf_generic.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of3_sf_generic.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/Tiefpass/rate_Limiter_initialised.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/resize_sfixed.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/signal_conversion_1ph_startFertig.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_2inputs_startFertig.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_3inputs_startFertig.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Signalkonditionierung/signal_offsetfrei.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/subtrahierer_sf_generic.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Taktgeber/sync_PWM_zu_Freigabe.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Mathematische_Fkt/thirdHarmonicInjection.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/Taktgeber/trigger_generator.vhd"] \
+ [file normalize "${origin_dir}/../enesys/VHDL/design/_MainFGPA/DFIG_3L/DFIG_3L_MPN/main_fpga.vhd"] \
 ]
 add_files -norecurse -fileset $obj $files
 
 # Set 'sources_1' fileset file properties for remote files
-set file "$origin_dir/enesys/VHDL/packages/pwm_types_pkg.vhd"
+set file "$origin_dir/../enesys/VHDL/packages/pwm_types_pkg.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 set_property -name "library" -value "pwm_lib" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_comparator.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_comparator.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_sample.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_sample.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/packages/fixed_pkg_2008.vhd"
+set file "$origin_dir/../enesys/VHDL/packages/fixed_pkg_2008.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 set_property -name "library" -value "IEEE" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/packages/EigeneTypen_pkg.vhd"
+set file "$origin_dir/../enesys/VHDL/packages/EigeneTypen_pkg.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/ADC/ADC_interface.vhd"
+set file "$origin_dir/../enesys/VHDL/design/ADC/ADC_interface.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/AND_Gatter.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/AND_Gatter.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/ANF/ANF.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/ANF/ANF.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/AWU.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/AWU.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/ActiveDamping.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/ActiveDamping.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Regler_U_ZK/Begrenzung_Einachsig.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Regler_U_ZK/Begrenzung_Einachsig.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/ANF/Bestimme_ANF_Ausgang.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/ANF/Bestimme_ANF_Ausgang.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/CO/CO.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/CO/CO.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/Clarke.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/Clarke.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/Clarke_Inverse.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/Clarke_Inverse.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Reglerstrukturen/DC_Control_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Reglerstrukturen/DC_Control_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/_Main_Strukturen/DFIG_3L/DFIG_3L_N_main.vhd"
+set file "$origin_dir/../enesys/VHDL/design/_Main_Strukturen/DFIG_3L/DFIG_3L_N_main.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/DI/DI_Trapez_24_24_48.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/DI/DI_Trapez_24_24_48.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/CO/DI_mod_pm_pi_24_24_48.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/CO/DI_mod_pm_pi_24_24_48.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/DQ_Transformationen.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/DQ_Transformationen.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/ANF/Differenz_ANF.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/ANF/Differenz_ANF.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Kommunikation/DigOut_BUS_2StBit.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Kommunikation/DigOut_BUS_2StBit.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/EPLL.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/EPLL.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Entkopplung_Netz_Strom_in_Umrichter.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Entkopplung_Netz_Strom_in_Umrichter.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Detection_variabel_DFIG_N_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Detection_variabel_DFIG_N_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Storage_DFIG_N_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Fehlerautomat/DFIG_3L_MPN/Failure_Storage_DFIG_N_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/Freigabe_PWM_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/Freigabe_PWM_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/CO/Frequenzabweichung.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/CO/Frequenzabweichung.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/I_Dreieck_transf.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/I_Dreieck_transf.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/KS_Orientierung.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/KS_Orientierung.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/KS_Rotation.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/KS_Rotation.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/LF/LF.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/LF/LF.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/LF/LF_Produkte.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/LF/LF_Produkte.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/Medianfilter_Eingaenge.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/Medianfilter_Eingaenge.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/Medianrauschfilter_Digital.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/Medianrauschfilter_Digital.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/ANF/Mischer_ANF.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/ANF/Mischer_ANF.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/PD/Mischer_PD.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/PD/Mischer_PD.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/PD/PD.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/PD/PD.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/PI_Regler.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/PI_Regler.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/PI_Regler_Kleine_Reglerpar.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Regler_U_ZK/PI_Regler_Kleine_Reglerpar.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/PLL_Structure/PLL_UN_ges.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/PLL_Structure/PLL_UN_ges.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/PLL_locked_pipeline.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/PLL_locked_pipeline.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_in_conv.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_in_conv.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_tri_gen.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_tri_gen.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_carrier_scale.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_carrier_scale.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_predict.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_predict.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_switch_ctrl.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/pwm_switch_ctrl.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/PWM_3L_Siemens.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_Siemens/PWM_3L_Siemens.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/Shared/PWM_BlankingTime.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/Shared/PWM_BlankingTime.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PWM/PWM_3L/PWM_BlankingTime_S12.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PWM/PWM_3L/PWM_BlankingTime_S12.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/CO/Phasenintegrator_CO.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/CO/Phasenintegrator_CO.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/Pos_Seq_Extraction.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/Pos_Seq_Extraction.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/Quadrierer_Generic.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/Quadrierer_Generic.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/DQ_Stromregler/Regler_Strom_Netz_dq_HN.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/DQ_Stromregler/Regler_Strom_Netz_dq_HN.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Regler_U_ZK/Regler_ZK_Spannung.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Regler_U_ZK/Regler_ZK_Spannung.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Reset_Trigger_logic_V2.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Reset_Trigger_logic_V2.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/ANF/Rueckkopplung_ANF.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/ANF/Rueckkopplung_ANF.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/Rueckkopplung_cos_sin.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/Rueckkopplung_cos_sin.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/SR_Latch/SR_latch_sum_11.vhd"
+set file "$origin_dir/../enesys/VHDL/design/SR_Latch/SR_latch_sum_11.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/SR_Latch/SR_latch_sum_12.vhd"
+set file "$origin_dir/../enesys/VHDL/design/SR_Latch/SR_latch_sum_12.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/SR_Latch/SR_latch_sum_16.vhd"
+set file "$origin_dir/../enesys/VHDL/design/SR_Latch/SR_latch_sum_16.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/SR_Latch/SR_latch_sum_2.vhd"
+set file "$origin_dir/../enesys/VHDL/design/SR_Latch/SR_latch_sum_2.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/SR_Latch/SR_latch_sum_3.vhd"
+set file "$origin_dir/../enesys/VHDL/design/SR_Latch/SR_latch_sum_3.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/SVEPLL.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/SVEPLL.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/Sample_Hold.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/Sample_Hold.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/Sample_Hold_one_Comp.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/Sample_Hold_one_Comp.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/Signaltransformationen/Signaltransformationen_MPN_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/Signaltransformationen/Signaltransformationen_MPN_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Regler_U_ZK/Strombegrenzung_Pythagoras.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Regler_U_ZK/Strombegrenzung_Pythagoras.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Regler_U_ZK/Stromsollwertbegrenzung.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Regler_U_ZK/Stromsollwertbegrenzung.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/Sum_AD_Contr.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/Sum_AD_Contr.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/Tiefpass/Tiefpass_generic.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/Tiefpass/Tiefpass_generic.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/U_star_transf.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/Tiefpass/Tiefpass_generic_Initialisierung_Variabel.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/VIO/VIO_MAJG_Control_Par_HN.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/U_star_transf.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/VIO/DFIG_3L_MPN/VIO_interface_Set_Limit_Values_FD_DFIG_N.vhd"
+set file "$origin_dir/../enesys/VHDL/design/VIO/VIO_MAJG_Control_Par_HN.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Vorverarb_DFIG_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/VIO/DFIG_3L_MPN/VIO_interface_Set_Limit_Values_FD_DFIG_N.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Watchdog/Watchdog.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Vorverarb_DFIG_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/ANF/Zustandsautomat_ANF.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Watchdog/Watchdog.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_DFIG_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/ANF/Zustandsautomat_ANF.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/Zustandsautomat_EPLL.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_DFIG_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/Zustandsautomat_SVEPLL.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/Zustandsautomat_EPLL.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_Structure_DFIG_3L.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/Zustandsautomat_SVEPLL.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/addierer_sf_generic.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Zustandsautomat/Zustandsautomaten_DFIG_3L/MPN_UZK_Regler/Zustandsautomat_Structure_DFIG_3L.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Transformationen/clock_divider.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/addierer_sf_generic.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/ADC_Pruefstand/ADC_DFIG_3L_MPN/convert_ADC_to_absolute_Pr13.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Transformationen/clock_divider.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/CO/cos_sin_CO.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/ADC_Pruefstand/ADC_DFIG_3L_MPN/convert_ADC_to_absolute_Pr13.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Debug/DFIG_3L/debug_3L_DC_Control.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/CO/cos_sin_CO.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Debug/debug_clockGen.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Debug/DFIG_3L/debug_3L_DC_Control.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Regler/dq_Limiter.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Debug/debug_clockGen.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/PLL/ANF/konvertiere_k_ANF.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Regler/dq_Limiter.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of2_sf_generic.vhd"
+set file "$origin_dir/../enesys/VHDL/design/PLL/ANF/konvertiere_k_ANF.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of3_sf_generic.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of2_sf_generic.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/Tiefpass/rate_Limiter_initialised.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/multiplizierer_of3_sf_generic.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/resize_sfixed.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/Tiefpass/rate_Limiter_initialised.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/signal_conversion_1ph_startFertig.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/resize_sfixed.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_2inputs_startFertig.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/signal_conversion_1ph_startFertig.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_3inputs_startFertig.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_2inputs_startFertig.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Signalkonditionierung/signal_offsetfrei.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/signal_conversion_3ph_3inputs_startFertig.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/subtrahierer_sf_generic.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Signalkonditionierung/signal_offsetfrei.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Taktgeber/sync_PWM_zu_Freigabe.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/subtrahierer_sf_generic.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Mathematische_Fkt/thirdHarmonicInjection.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Taktgeber/sync_PWM_zu_Freigabe.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/Taktgeber/trigger_generator.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Mathematische_Fkt/thirdHarmonicInjection.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
 
-set file "$origin_dir/enesys/VHDL/design/_MainFGPA/DFIG_3L/DFIG_3L_MPN/main_fpga.vhd"
+set file "$origin_dir/../enesys/VHDL/design/Taktgeber/trigger_generator.vhd"
+set file [file normalize $file]
+set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
+set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
+
+set file "$origin_dir/../enesys/VHDL/design/_MainFGPA/DFIG_3L/DFIG_3L_MPN/main_fpga.vhd"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "VHDL 2008" -objects $file_obj
@@ -1114,18 +1126,18 @@ if {[string equal [get_filesets -quiet constrs_1] ""]} {
 set obj [get_filesets constrs_1]
 
 # Add/Import constrs file and set constrs file properties
-set file "[file normalize "$origin_dir/enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"]"
+set file "[file normalize "$origin_dir/../enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"]"
 set file_added [add_files -norecurse -fileset $obj [list $file]]
-set file "$origin_dir/enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"
+set file "$origin_dir/../enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"
 set file [file normalize $file]
 set file_obj [get_files -of_objects [get_filesets constrs_1] [list "*$file"]]
 set_property -name "file_type" -value "XDC" -objects $file_obj
 
 # Set 'constrs_1' fileset properties
 set obj [get_filesets constrs_1]
-set_property -name "target_constrs_file" -value "[file normalize "$origin_dir/enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"]" -objects $obj
+set_property -name "target_constrs_file" -value "[file normalize "$origin_dir/../enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"]" -objects $obj
 set_property -name "target_part" -value "xc7a200tfbg676-2L" -objects $obj
-set_property -name "target_ucf" -value "[file normalize "$origin_dir/enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"]" -objects $obj
+set_property -name "target_ucf" -value "[file normalize "$origin_dir/../enesys/VHDL/constraints/FPGA_v4_constraints_DFIG_3L_MPN.xdc"]" -objects $obj
 
 # Create 'sim_1' fileset (if not found)
 if {[string equal [get_filesets -quiet sim_1] ""]} {
@@ -1137,7 +1149,6 @@ set obj [get_filesets sim_1]
 # Add local files from the original project (-no_copy_sources specified)
 set files [list \
  [file normalize "${origin_dir}/vivado_project/DFIG_3L_MPN.srcs/sim_1/new/tb_PWM_3L_Siemens.vhd" ]\
- [file normalize "${origin_dir}/vivado_project/DFIG_3L_MPN.sim/sim_1/behav/PWM_3L_Siemens_Waveform.wcfg" ]\
 ]
 set added_files [add_files -fileset sim_1 $files]
 
@@ -1461,7 +1472,13 @@ move_dashboard_gadget -name {utilization_2} -row 1 -col 1
 move_dashboard_gadget -name {methodology_1} -row 2 -col 1
 
 # Unlock potentially locked project IP *.xci files:
-set_property is_locked false [get_files *.xci]
+catch {set_property is_locked false [get_files *.xci]}
+
+# (Added for this repo) The .xci files were created with Vivado 2019.1. In a newer Vivado
+# (e.g. 2019.2) they are locked until upgraded. This modifies the .xci files in vivado_project/.
+if {[catch {upgrade_ip [get_ips]} _upgrade_msg]} {
+  puts "WARNING: upgrade_ip: $_upgrade_msg"
+}
 
 # Generation and partial ip synthesis of all project IP *.xci files:
 generate_target all [get_files *.xci]
