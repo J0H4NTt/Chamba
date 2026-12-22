@@ -1,0 +1,1 @@
+Please store any .vhd testbench files to this directory. Use the "test_" prefix to mark these as testbenches.

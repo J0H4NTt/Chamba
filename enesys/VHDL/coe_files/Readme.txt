@@ -1,0 +1,1 @@
+Please store any .coe files storing filter coefficient or block ram data to this directory.
