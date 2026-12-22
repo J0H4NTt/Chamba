@@ -1,0 +1,240 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date: 18.11.2021 11:46:13
+-- Design Name: 
+-- Module Name: Control - Behavioral
+-- Project Name: 
+-- Target Devices: 
+-- Tool Versions: 
+-- Description: 
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
+----------------------------------------------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+use ieee.fixed_pkg.all;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx leaf cells in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity Control_AFE_UN_U_ZK is
+    Port ( 
+        --Clocks
+        i_clk_5MHz, i_clk_100MHz, i_clk_10kHz, i_clk_100kHz : in std_logic;
+        i_Start : in std_logic;
+        --Control Signals for the Controllers
+        i_Regelungszyklus_Trigger : in std_logic;
+        i_freig_Reg_HN, i_freig_Reg_UN, i_reset_Reg_HN, i_reset_Reg_UN, i_reset_PLL_HN, i_reset_PLL_UN : in std_logic; -- Control Signals
+        --Measured Signals
+        i_I_HN_alpha, i_I_HN_beta  : in sfixed (10 downto -13);
+        i_U_HN_alpha, i_U_HN_beta  : in sfixed (10 downto -13);
+        i_I_C_HN_1, i_I_C_HN_2, i_I_C_HN_3 : in sfixed (10 downto -13); -- Gemessene Ströme in (A)
+        i_U_ZK : in sfixed (10 downto -13); -- Gemessene Spannungen in (V)
+        i_I_UN_alpha, i_I_UN_beta  : in sfixed (10 downto -13);
+        i_U_UN_alpha, i_U_UN_beta  : in sfixed (10 downto -13);
+        i_I_C_UN_1, i_I_C_UN_2, i_I_C_UN_3 : in sfixed (10 downto -13); -- Gemessene Ströme in (A)
+        i_U_HN_1, i_U_UN_1 : in sfixed (10 downto -13); -- Gemessene Spannungen in (V)
+        -- Set Values
+        i_I_d_Soll_HN, i_I_q_Soll_HN : in sfixed (10 downto -13);             -- SetValues HN (V)
+        i_U_ZK_Soll_UN, i_I_q_Soll_UN : in sfixed (10 downto -13);             -- SetValues UN (V)
+        --Switching Signals IGBT
+        o_HN_aH, o_HN_aL, o_HN_bH, o_HN_bL, o_HN_cH, o_HN_cL    : out STD_LOGIC; --HN
+        o_UN_aH, o_UN_aL, o_UN_bH, o_UN_bL, o_UN_cH, o_UN_cL    : out STD_LOGIC;  --UN
+        o_freigabe_Discon : out std_logic  ;
+        o_PLL_HN_not_locked : out std_logic;
+        o_PLL_UN_not_locked : out std_logic;
+        o_theta_HN : out sfixed (2 downto -21);
+        o_theta_UN : out sfixed (2 downto -21)
+        );
+end Control_AFE_UN_U_ZK;
+
+architecture Behavioral of Control_AFE_UN_U_ZK is
+
+component CtrlSys_HN_I_Netz is
+    Port ( 
+        i_clk, i_clk_10kHz : in std_logic;
+        i_Clk_5MHz_Debug      : in std_logic; 
+        i_Start : in std_logic;
+        i_Regelungszyklus_Trigger : in std_logic;
+        i_freigabe_PWM, i_reset_PLL : in std_logic;       --Steuersignale fuer die Regler
+        
+        i_I_Netz_alpha, i_I_Netz_beta  : in sfixed (10 downto -13);
+        i_U_Netz_alpha, i_U_Netz_beta  : in sfixed (10 downto -13);
+        i_I_C_1, i_I_C_2, i_I_C_3 : in sfixed (10 downto -13); -- Currents Grid (A)
+        i_U_ZK : in sfixed (10 downto -13);
+        i_I_d_Soll, i_I_q_Soll : in sfixed (10 downto -13); -- Gemessene Sollwerte in (V)
+        i_U_Netz_1 : in sfixed (10 downto -13);
+        
+        o_mSa_1, o_mSa_2, o_mSb_1, o_mSb_2, o_mSc_1, o_mSc_2                    : out STD_LOGIC;
+        o_theta_Netz : out sfixed (2 downto -21);
+        o_PLL_not_locked : out std_logic
+        );
+end component;
+
+component CtrlSys_UN_U_ZK is
+    Port ( 
+        i_clk, i_clk_10kHz : in std_logic;
+        i_Clk_5MHz_Debug      : in std_logic; 
+        i_Start : in std_logic;
+        i_Regelungszyklus_Trigger : in std_logic;
+        i_freigabe_PWM, i_reset_PLL : in std_logic;       --Steuersignale fuer die Regler
+        
+        i_I_Netz_alpha, i_I_Netz_beta  : in sfixed (10 downto -13);
+        i_U_Netz_alpha, i_U_Netz_beta  : in sfixed (10 downto -13);
+        i_I_C_1, i_I_C_2, i_I_C_3 : in sfixed (10 downto -13); -- Currents Grid (A)
+        i_U_ZK : in sfixed (10 downto -13);
+        i_I_d_Soll, i_I_q_Soll : in sfixed (10 downto -13); -- Gemessene Sollwerte in (V)
+        i_U_Netz_1 : in sfixed (10 downto -13);
+        
+        o_mSa_1, o_mSa_2, o_mSb_1, o_mSb_2, o_mSc_1, o_mSc_2                    : out STD_LOGIC;
+        o_theta_Netz : out sfixed (2 downto -21);
+        o_freigabe_Discon : out std_logic;
+        o_PLL_not_locked : out std_logic
+        );
+end component;
+
+
+--Clocks
+signal clk, clk_5MHz, clk_100MHz, clk_10kHz, clk_100kHz : std_logic := '0';
+--Control Signals for the Controllers
+signal r_freig_Reg_HN, r_reset_Reg_HN, r_reset_PLL_HN : std_logic; -- Control Signals
+signal r_freig_Reg_UN, r_reset_Reg_UN, r_reset_PLL_UN : std_logic; -- Control Signals
+--Measured Signals
+signal r_I_HN_alpha, r_I_HN_beta : sfixed (10 downto -13); -- Currents Grid (A)
+signal r_U_HN_alpha, r_U_HN_beta: sfixed (10 downto -13);  -- Voltages Grid (V)
+signal r_I_UN_alpha, r_I_UN_beta : sfixed (10 downto -13); -- Currents Grid (A)
+signal r_U_UN_alpha, r_U_UN_beta: sfixed (10 downto -13);  -- Voltages Grid (V)
+signal r_I_C_HN_1, r_I_C_HN_2, r_I_C_HN_3 : sfixed (10 downto -13); -- Currents HN (A)
+signal r_I_C_UN_1, r_I_C_UN_2, r_I_C_UN_3 : sfixed (10 downto -13);    -- Currents UN (A)
+signal r_U_ZK : sfixed (10 downto -13);                             --Voltage DC link (V)
+signal r_I_d_Soll_HN, r_I_q_Soll_HN : sfixed (10 downto -13);        -- SetValues Grid (V)
+signal r_U_ZK_Soll_UN, r_I_q_Soll_UN : sfixed (10 downto -13);          -- SetValues Generator (V)
+-- Failures
+signal failure : std_logic_vector (10 downto 0);
+signal r_ext_failure : std_logic_vector (5 downto 0);
+
+begin
+
+Reg_WR_HN : CtrlSys_HN_I_Netz port map
+ (   
+     i_clk => clk,
+     i_clk_10kHz => clk_10kHz,
+     i_Clk_5MHz_Debug => clk_5MHz,
+     i_Start => i_Start,
+     i_Regelungszyklus_Trigger => i_Regelungszyklus_Trigger,
+     i_freigabe_PWM => r_freig_Reg_HN,
+     i_reset_PLL =>  r_reset_PLL_HN,
+     
+     i_I_Netz_alpha => r_I_HN_alpha,
+     i_I_Netz_beta => r_I_HN_beta,
+     i_U_Netz_alpha => r_U_HN_alpha,
+     i_U_Netz_beta => r_U_HN_beta,
+     i_I_C_1 => r_I_C_HN_1,
+     i_I_C_2 => r_I_C_HN_2,
+     i_I_C_3 => r_I_C_HN_3,
+     
+     i_U_ZK => r_U_ZK,
+     i_I_d_Soll => r_I_d_Soll_HN,
+     i_I_q_Soll => r_I_q_Soll_HN,
+     i_U_Netz_1 => i_U_HN_1,
+     
+     o_mSa_1                => o_HN_aH,
+     o_mSa_2                => o_HN_aL,
+     o_mSb_1                => o_HN_bH,
+     o_mSb_2                => o_HN_bL,
+     o_mSc_1                => o_HN_cH,
+     o_mSc_2                => o_HN_cL,
+     
+     o_theta_Netz => o_theta_HN,
+     o_PLL_not_locked => o_PLL_HN_not_locked
+);
+
+Reg_WR_UN : CtrlSys_UN_U_ZK port map
+ (   
+     i_clk => clk,
+     i_clk_10kHz => clk_10kHz,
+     i_Clk_5MHz_Debug => clk_5MHz,
+     i_Start => i_Start,
+     i_Regelungszyklus_Trigger => i_Regelungszyklus_Trigger,
+     i_freigabe_PWM => r_freig_Reg_UN,
+     i_reset_PLL =>  r_reset_PLL_UN,
+     
+     i_I_Netz_alpha => r_I_UN_alpha,
+     i_I_Netz_beta => r_I_UN_beta,
+     i_U_Netz_alpha => r_U_UN_alpha,
+     i_U_Netz_beta => r_U_UN_beta,
+     i_I_C_1 => r_I_C_UN_1,
+     i_I_C_2 => r_I_C_UN_2,
+     i_I_C_3 => r_I_C_UN_3,
+     
+     i_U_ZK => r_U_ZK,
+     i_I_d_Soll => r_U_ZK_Soll_UN,
+     i_I_q_Soll => r_I_q_Soll_UN,
+     i_U_Netz_1 => i_U_UN_1,
+     
+     o_mSa_1                => o_UN_aH,
+     o_mSa_2                => o_UN_aL,
+     o_mSb_1                => o_UN_bH,
+     o_mSb_2                => o_UN_bL,
+     o_mSc_1                => o_UN_cH,
+     o_mSc_2                => o_UN_cL,   
+     
+     o_theta_Netz => o_theta_UN,
+     o_freigabe_Discon => o_freigabe_Discon,
+     o_PLL_not_locked => o_PLL_UN_not_locked
+);
+
+
+--Inputs
+clk <= i_clk_100MHz;
+clk_100MHz <= i_clk_100MHz;
+clk_5MHz  <= i_clk_5MHz;
+clk_100kHz <= i_clk_100kHz;
+clk_10kHz <= i_clk_10kHz;
+
+r_freig_Reg_HN <= i_freig_Reg_HN;
+r_freig_Reg_UN <= i_freig_Reg_UN;
+r_reset_Reg_HN <= i_reset_Reg_HN;
+r_reset_Reg_UN <= i_reset_Reg_UN;
+r_reset_PLL_HN <= i_reset_PLL_HN;
+r_reset_PLL_UN <= i_reset_PLL_UN;
+
+r_I_HN_alpha <= i_I_HN_alpha;
+r_I_HN_beta  <= i_I_HN_beta;
+r_U_HN_alpha <= i_U_HN_alpha;
+r_U_HN_beta  <= i_U_HN_beta;
+r_I_C_HN_1 <= i_I_C_HN_1;
+r_I_C_HN_2 <= i_I_C_HN_2;
+r_I_C_HN_3 <= i_I_C_HN_3;
+r_I_d_Soll_HN <= i_I_d_Soll_HN;
+r_I_q_Soll_HN <= i_I_q_Soll_HN;
+
+r_U_ZK <= i_U_ZK;
+
+r_I_UN_alpha <= i_I_UN_alpha;
+r_I_UN_beta  <= i_I_UN_beta;
+r_U_UN_alpha <= i_U_UN_alpha;
+r_U_UN_beta  <= i_U_UN_beta;
+r_I_C_UN_1 <= i_I_C_UN_1;
+r_I_C_UN_2 <= i_I_C_UN_2;
+r_I_C_UN_3 <= i_I_C_UN_3;
+r_U_ZK_Soll_UN <= i_U_ZK_Soll_UN;
+r_I_q_Soll_UN <= i_I_q_Soll_UN;
+
+
+end Behavioral;
