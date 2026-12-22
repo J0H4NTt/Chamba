@@ -1,0 +1,22 @@
+# Reglas del README del grupo (vivado-git). Solo se versionan los .xci y sim_1.
+# Vivado:
+.Xil/*
+
+# Ausnahme für .xci-Dateien für generierte IP-Cores:
+!vivado_project/
+
+vivado_project/*
+!vivado_project/*.srcs/
+
+vivado_project/*.srcs/*
+!vivado_project/*.srcs/*/
+
+vivado_project/*.srcs/*/*
+!vivado_project/*.srcs/*/ip/
+!vivado_project/*.srcs/sim_1/**
+
+vivado_project/*.srcs/*/ip/*
+!vivado_project/*.srcs/*/ip/*/
+
+vivado_project/*.srcs/*/ip/*/*
+!vivado_project/*.srcs/*/ip/*/*.xci
