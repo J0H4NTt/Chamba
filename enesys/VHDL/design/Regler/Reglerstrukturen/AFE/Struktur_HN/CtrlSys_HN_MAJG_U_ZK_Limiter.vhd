@@ -321,9 +321,6 @@ component VIO_interface_Set_Values is
 end component;
 
 component Regler_ZK_Spannung is
-  Generic(
-	Wartezeit_sanft_Zuschalten_max : integer --Maximalwert fuer Zeit wo der Sollwert auf Startwert des Istwerts gehalten wird -> Bsp. 100000*0,1 ms = 10 s
-  );
   Port ( 
     i_Clk : in STD_LOGIC;
     i_Clk_5MHz_Deb : in STD_LOGIC;
@@ -855,9 +852,6 @@ Port map(
 r_U_ZK_Soll <= u_ZK_soll_fest;
 
 U_ZK_Regler : Regler_ZK_Spannung
-  Generic map(
-	Wartezeit_sanft_Zuschalten_max => 100000 --Maximalwert fuer Zeit wo der Sollwert auf Startwert des Istwerts gehalten wird -> Bsp. 100000*0,1 ms = 10 s
-  )
   Port map ( 
     i_Clk => clk,
     i_Clk_5MHz_Deb => i_Clk_5MHz_Debug,
